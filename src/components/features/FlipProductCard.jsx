@@ -1,6 +1,6 @@
 import {
-  animate,
   AnimatePresence,
+  animate,
   motion,
   useMotionValue,
 } from 'framer-motion';
@@ -12,9 +12,9 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { project, spring } from '../../lib/motion';
 import { useToast } from '../../context/ToastContext';
 import { haptic } from '../../lib/haptics';
+import { project, spring } from '../../lib/motion';
 import { GOALS, reachGoal } from '../../lib/yandex-metrica';
 import FullScreenImageViewer from '../ui/FullScreenImageViewer';
 
@@ -230,6 +230,7 @@ const FlipProductCard = ({ product, onBuy, onOpenModal }) => {
               <>
                 <button
                   type="button"
+                  aria-label="Предыдущее фото"
                   className="pointer-events-auto absolute left-1 top-1/2 -translate-y-1/2 p-3 bg-black/60 text-white rounded-full hover:bg-black/80 active:scale-95 transition-all"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -240,6 +241,7 @@ const FlipProductCard = ({ product, onBuy, onOpenModal }) => {
                 </button>
                 <button
                   type="button"
+                  aria-label="Следующее фото"
                   className="pointer-events-auto absolute right-1 top-1/2 -translate-y-1/2 p-3 bg-black/60 text-white rounded-full hover:bg-black/80 active:scale-95 transition-all"
                   onClick={(e) => {
                     e.stopPropagation();
