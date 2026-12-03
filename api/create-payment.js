@@ -32,7 +32,6 @@ export default async function handler(req, res) {
   try {
     const {
       items,
-      orderId: clientOrderId,
       description,
       customerEmail,
       customerPhone,
@@ -84,6 +83,21 @@ export default async function handler(req, res) {
     if (!items || !Array.isArray(items) || items.length === 0) {
       return res.status(400).json({ success: false, error: 'Empty cart' });
     }
+
+    // Статические размеры для fallback-товаров (зеркало src/data/products.js).
+    // Только серверный источник правды: цена размера от клиента не принимается.
+    const STATIC_SIZES = {
+      101: [
+        { value: 600, label: '60 см', priceMod: 0 },
+        { value: 800, label: '80 см', priceMod: 500 },
+        { value: 1000, label: '100 см', priceMod: 1000 },
+      ],
+      102: [
+        { value: 600, label: '60 см', priceMod: 0 },
+        { value: 800, label: '80 см', priceMod: 500 },
+        { value: 1000, label: '100 см', priceMod: 1000 },
+      ],
+    };
 
     // List of static products for fallback (during migration/empty DB)
     const STATIC_PRODUCTS = [
@@ -179,9 +193,21 @@ export default async function handler(req, res) {
         price = Number(foundProduct.price);
         name = foundProduct.name;
 
-        // Handle variants price modifications if present in the item
-        if (item.selectedSize && item.selectedSize.priceMod) {
-          price += Number(item.selectedSize.priceMod);
+        // Размеры — только с сервера (БД или статический каталог).
+        // Любые поля цены от клиента игнорируются.
+        if (item.selectedSize) {
+          const sizes = Array.isArray(foundProduct.sizes)
+            ? foundProduct.sizes
+            : (STATIC_SIZES[String(productId)] || []);
+          const size = sizes.find(
+            (s) => String(s.value) === String(item.selectedSize.value),
+          );
+          if (!size) {
+            return res
+              .status(400)
+              .json({ success: false, error: `Invalid size for product ${item.id}` });
+          }
+          price += Number(size.priceMod) || 0;
         }
       }
 
@@ -227,9 +253,8 @@ export default async function handler(req, res) {
     }
 
     // 5. SERVER-SIDE ORDER ID GENERATION
-    // Priority: Client ID (if exists) -> New Secure ID
+    // Всегда генерируем на сервере: клиентский OrderId может вызвать коллизию.
     const orderId =
-      clientOrderId ||
       `ARB-${crypto.randomBytes(4).toString('hex').toUpperCase()}-${Date.now().toString().slice(-4)}`;
 
     // 6. CREATE ORDER RECORD (SERVER-SIDE)
@@ -327,6 +352,7 @@ export default async function handler(req, res) {
     });
   } catch (error) {
     console.error('Critical Payment Error:', error);
-    return res.status(500).json({ success: false, error: error.message });
+    // Наружу не отдаём внутренние детали ошибки
+    return res.status(500).json({ success: false, error: 'Payment initialization failed' });
   }
 }

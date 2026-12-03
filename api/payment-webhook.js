@@ -68,9 +68,12 @@ export default async function handler(req, res) {
     // Map Tinkoff status to our status
     let orderStatus;
     switch (Status) {
-      case 'AUTHORIZED':
       case 'CONFIRMED':
         orderStatus = 'paid';
+        break;
+      case 'AUTHORIZED':
+        // Средства заблокированы, но не подтверждены — продажу ещё не фиксируем
+        orderStatus = 'pending_payment';
         break;
       case 'REJECTED':
       case 'AUTH_FAIL':
