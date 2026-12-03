@@ -37,7 +37,7 @@ const Header = () => {
         </motion.div>
 
         <div className="flex flex-col">
-          <motion.h1
+          <motion.span
             initial={{ x: -20, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
@@ -50,7 +50,7 @@ const Header = () => {
             }}
           >
             ARBAREA
-          </motion.h1>
+          </motion.span>
           <motion.span
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
